@@ -9,11 +9,16 @@ permissions:
 
 jobs:
   pytest:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       matrix:
         # 3.12 matches the Dockerfile; 3.9 is the documented minimum.
-        python-version: ["3.9", "3.12"]
+        python-version: ["3.12"]
+        os: [ubuntu-latest]
+        include:
+          # ubuntu-latest has no Python 3.9 build in actions/setup-python.
+          - python-version: "3.9"
+            os: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
