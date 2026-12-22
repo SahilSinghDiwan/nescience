@@ -36,7 +36,7 @@ Sit for a structured interview about memory, identity, decisions, and the unknow
 2. **cross-checked against the concept atlas** — the exhibit reports which questions of the mind your account appears to touch.
 
 ### 🔎 Investigator — *enter the archive*
-Browse every case on record, open individual case files (full transcript + the concepts each one triggered), and explore the **concept atlas** — the map of the inquiry. Some concepts have been researched; most are only *mapped*, and are shown honestly as `UNKNOWN`.
+Read published testimony (shown by code, never by name) and the concepts each account touches, and explore the **concept atlas** — the map of the inquiry. Most concepts have been researched; any that is only *mapped* is shown honestly as `UNKNOWN`.
 
 ---
 
@@ -59,7 +59,7 @@ Browser ──► Flask (app.py) ──► protocol.py     (the interview script
 ### The concept atlas — `knowledge_graph.py` + `atlas.py`
 `knowledge_graph.py` is the heart of the project: a dictionary of mind concepts (Memory, Identity, Emotion, …), each with a definition, brain regions, landmark researchers, real-world examples, open questions, what remains **unresolved**, and — crucially — a list of `interview_themes` (the words to listen for in testimony).
 
-The filename contains a dot, so Python can't `import` it normally. **`atlas.py`** loads it by file path (via `importlib`) and re-exposes it cleanly:
+**`atlas.py`** imports it and re-exposes it with two helpers:
 - `concepts` — the full dictionary
 - `is_defined(name)` — has this concept actually been researched, or is it still a template stub?
 - `defined_concepts()` / `stub_concepts()` — the researched set vs. the mapped-but-unknown set
@@ -195,7 +195,7 @@ nescience/
 
 ## Extending it
 
-**Investigate a new concept:** open `knowledge_graph.py` and fill in one of the empty template stubs (e.g. `Decision Making`, `Attention`, `Trauma`). Give it a `definition` — that alone promotes it from *mapped* to *investigated* — and populate `interview_themes` so it starts catching relevant testimony. No other file needs to change; the atlas, matcher, and pages pick it up automatically.
+**Investigate a new concept:** open `knowledge_graph.py` and fill in one of the empty template stubs (currently `Narrative`). Give it a `definition` — that alone promotes it from *mapped* to *investigated* — and populate `interview_themes` so it starts catching relevant testimony. No other file needs to change; the atlas, matcher, and pages pick it up automatically.
 
 **Change the interview:** edit `protocol.py`. Add or reword questions inside the modules; the web stepper regenerates from it. Question numbering is global and stays in sync across client and server.
 
@@ -207,7 +207,7 @@ nescience/
 
 - **Python 3.9+** and **Flask** (server + Jinja2 templates)
 - **Vanilla JavaScript** for the interview stepper (no build step, no framework)
-- **Plain CSS**, system fonts only — fully self-contained, no external/network assets
+- **Plain CSS**, self-hosted fonts (`static/fonts/`) — fully self-contained, no external/network assets
 - **JSON** file storage — zero-setup, no database to provision
 
 ---
@@ -220,7 +220,7 @@ Interview responses can contain personal, sensitive testimony. They're stored lo
 
 ## Roadmap
 
-- Fill in the remaining stub concepts (12 of 15 are still `UNKNOWN`).
+- Investigate the remaining stub concept (1 of 15, `Narrative`, is still `UNKNOWN`).
 - A visual node-and-connection **map** of the mind's feedback loop (the atlas is currently a list/grid).
 - Richer anatomical imagery and brain-scan visuals to deepen the archive aesthetic.
 - Optional export of a case file as a printable "dossier."
