@@ -110,7 +110,7 @@ def get_code(record):
 def is_published(record):
     """Whether the participant opted to publish. Missing/legacy records
     are treated as unpublished."""
-    return bool(_case_file(record).get(PUBLISHED_KEY, False))
+    return _case_file(record).get(PUBLISHED_KEY) is True
 
 
 def apply_identity(record, name, published, records):
@@ -124,7 +124,7 @@ def apply_identity(record, name, published, records):
     block = record.setdefault(CASE_FILE_KEY, {})
     block[NAME_KEY] = name
     block[CODE_KEY] = code
-    block[PUBLISHED_KEY] = bool(published)
+    block[PUBLISHED_KEY] = published is True
     return code
 
 

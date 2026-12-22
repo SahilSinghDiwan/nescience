@@ -252,6 +252,9 @@ def api_interview():
     if not isinstance(payload, dict):
         return jsonify({"error": "Invalid submission."}), 400
 
+    if not isinstance(payload.get("Participant Information", {}), dict):
+        return jsonify({"error": "Invalid submission."}), 400
+
     record = _sanitise_interview(payload)
 
     # Identity & consent (NESC-01/05): the real name is collected up front but
@@ -259,7 +262,7 @@ def api_interview():
     # public Participant Information. A code is assigned from the records that
     # already exist, and the participant's publication choice is recorded.
     name = str(payload.get("name", ""))[:MAX_ANSWER_LEN].strip()
-    published = bool(payload.get("published", False))
+    published = payload.get("published") is True
     # The code is derived from the records that already exist, so it is
     # assigned inside the storage lock: two simultaneous submissions from
     # the same name cannot be handed the same code.

@@ -7,6 +7,7 @@ import pytest
 
 import app as flaskapp
 import database
+import identity
 import ratelimit
 import testutil
 
@@ -127,3 +128,33 @@ def test_session_cookie_is_httponly_samesite(gated):
     r = gated.get("/investigator")
     cookie = r.headers.get("Set-Cookie", "")
     assert "HttpOnly" in cookie and "SameSite=Lax" in cookie
+
+
+# ---- Bad input and consent parsing ---------------------------------------
+
+@pytest.mark.parametrize("info", ["x", ["x"], None, 7])
+def test_participant_information_must_be_an_object(gated, info):
+    response = gated.post("/api/interview", json={"Participant Information": info})
+    assert response.status_code == 400
+    assert database.load_interviews() == []
+
+
+@pytest.mark.parametrize("consent", ["false", "true", 1, [True], {"a": 1}, None, False])
+def test_only_boolean_true_publishes(gated, consent):
+    response = gated.post("/api/interview", json={"name": "A", "published": consent})
+    assert response.status_code == 200
+    assert response.get_json()["published"] is False
+    assert response.get_json()["public_url"] is None
+    assert not identity.is_published(database.load_interviews()[0])
+
+
+def test_boolean_true_publishes(gated):
+    response = gated.post("/api/interview", json={"name": "A", "published": True})
+    assert response.get_json()["published"] is True
+    assert identity.is_published(database.load_interviews()[0])
+
+
+@pytest.mark.parametrize("stored", ["false", "true", 1])
+def test_stored_non_boolean_consent_is_not_published(stored):
+    record = {identity.CASE_FILE_KEY: {identity.PUBLISHED_KEY: stored}}
+    assert not identity.is_published(record)
